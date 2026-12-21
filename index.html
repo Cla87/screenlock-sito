@@ -1,0 +1,274 @@
+<!doctype html>
+<!-- Ultima Modifica 21-12-2026 ore 14:59 -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen Lock Dinamico – Lo schermo si spegne al momento giusto</title>
+<meta name="description" content="Screen Lock Dinamico spegne lo schermo al momento giusto: timeout, conto alla rovescia, sensori e fotocamera. Nessun account, nessuna pubblicità.">
+<link rel="icon" href="img/icon.png">
+<style>
+  :root {
+    --blue:#1565C0; --blue-d:#0D3C78; --free:#1F7A4A; --pro:#B07800; --amber:#FFC107;
+    --bg:#F7F9FC; --card:#FFFFFF; --text:#1B1B1F; --muted:#5A6070; --line:#E1E6EF;
+  }
+  [data-theme="dark"] {
+    --bg:#101318; --card:#1A1F27; --text:#E8EAF0; --muted:#A3AAB8; --line:#2A313C;
+    --free:#4CC38A; --pro:#E0AA2E;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.55; }
+  a { color:var(--blue); } [data-theme="dark"] a { color:#90CAF9; }
+  .wrap { max-width:1080px; margin:0 auto; padding:0 20px; }
+  html[lang="it"] [lang-only="en"], html[lang="en"] [lang-only="it"] { display:none !important; }
+  .bar { display:flex; align-items:center; justify-content:space-between; padding:14px 0; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:700; font-size:1.2rem; color:#fff; text-decoration:none; }
+  .brand img { width:40px; height:40px; border-radius:10px; }
+  .tools button { background:rgba(255,255,255,.15); color:#fff; border:1px solid rgba(255,255,255,.35); border-radius:999px; padding:6px 14px; font:inherit; font-size:.9rem; cursor:pointer; margin-left:6px; }
+  .tools button:hover { background:rgba(255,255,255,.28); }
+  header { background:linear-gradient(160deg,var(--blue),var(--blue-d)); color:#fff; padding-bottom:56px; }
+  .hero { display:grid; grid-template-columns:1.1fr .9fr; gap:40px; align-items:center; padding-top:30px; }
+  .hero h1 { font-size:clamp(2.1rem,5vw,3.3rem); line-height:1.1; margin:0 0 16px; }
+  .hero p.lead { font-size:1.2rem; color:#DCE8FA; margin:0 0 24px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 28px; padding:0; list-style:none; }
+  .chips li { background:rgba(255,255,255,.14); border-radius:999px; padding:6px 14px; font-size:.95rem; }
+  .play { display:inline-flex; align-items:center; gap:10px; background:#000; color:#fff; text-decoration:none; padding:12px 22px; border-radius:12px; font-weight:600; border:1px solid #444; }
+  .play small { display:block; font-weight:400; font-size:.75rem; opacity:.8; }
+  .hero .shot { justify-self:center; width:min(320px,80vw); border-radius:28px; box-shadow:0 24px 60px rgba(0,0,0,.35); }
+  section { padding:64px 0; }
+  h2 { font-size:clamp(1.6rem,3.5vw,2.2rem); margin:0 0 10px; }
+  .sub { color:var(--muted); margin:0 0 32px; font-size:1.1rem; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:22px; }
+  .card .ico { font-size:1.8rem; }
+  .card h3 { margin:8px 0 6px; font-size:1.1rem; }
+  .card p { margin:0; color:var(--muted); }
+  .sec { background:linear-gradient(160deg,#0B2545,#13315C); color:#fff; }
+  .sec .sub { color:#B9C8E0; }
+  .sec .card { background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.14); }
+  .sec .card p { color:#C9D6EA; }
+  .sec .badge { display:inline-block; background:var(--amber); color:#1B1B1F; font-weight:700; font-size:.8rem; border-radius:999px; padding:3px 10px; margin-bottom:14px; }
+  .gallery { display:flex; gap:16px; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:10px; }
+  .gallery img { width:250px; flex:0 0 auto; border-radius:18px; scroll-snap-align:start; box-shadow:0 8px 24px rgba(0,0,0,.15); }
+  .plans { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .plan { background:var(--card); border:2px solid var(--line); border-radius:20px; padding:26px; }
+  .plan.free { border-color:var(--free); } .plan.pro { border-color:var(--pro); }
+  .tag { display:inline-block; color:#fff; font-weight:700; letter-spacing:.05em; border-radius:8px; padding:4px 12px; font-size:.85rem; }
+  .free .tag { background:var(--free); } .pro .tag { background:var(--pro); }
+  .plan h3 { margin:12px 0 4px; font-size:1.3rem; }
+  .plan .note { color:var(--muted); margin:0 0 14px; }
+  .plan ul { margin:0; padding-left:0; list-style:none; }
+  .plan li { padding:6px 0 6px 28px; position:relative; border-top:1px solid var(--line); }
+  .plan li::before { content:"✓"; position:absolute; left:4px; font-weight:700; }
+  .free li::before { color:var(--free); } .pro li::before { color:var(--pro); }
+  details { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 20px; margin-bottom:10px; }
+  summary { font-weight:600; cursor:pointer; }
+  details p { color:var(--muted); margin:10px 0 0; }
+  footer { border-top:1px solid var(--line); padding:32px 0 48px; color:var(--muted); font-size:.92rem; }
+  footer .links a { margin-right:16px; }
+  @media (max-width:760px) { .hero, .plans { grid-template-columns:1fr; } .hero .shot { width:240px; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="bar">
+      <a class="brand" href="#"><img src="img/icon.png" alt="">Screen Lock Dinamico</a>
+      <div class="tools">
+        <button id="langBtn" type="button" aria-label="Cambia lingua / Change language">EN</button>
+        <button id="themeBtn" type="button" aria-label="Tema chiaro o scuro / Light or dark theme">◐</button>
+      </div>
+    </div>
+    <div class="hero">
+      <div>
+        <h1 lang-only="it">Lo schermo si spegne<br>al momento giusto.</h1>
+        <h1 lang-only="en">The screen turns off<br>at the right moment.</h1>
+        <p class="lead" lang-only="it">Screen Lock Dinamico decide quando lo schermo resta acceso e quando si spegne: con un timeout a tua scelta, un avviso prima dello spegnimento, i sensori e, se vuoi, la fotocamera. Senza account e senza pubblicità.</p>
+        <p class="lead" lang-only="en">Screen Lock Dinamico decides when the screen stays on and when it turns off: with a timeout you choose, a warning before turning off, sensors and, if you like, the camera. No account, no ads.</p>
+        <ul class="chips" lang-only="it"><li>🔒 Nessun account</li><li>🚫 Zero pubblicità</li><li>📷 Nessuna foto salvata</li><li>🌍 21 lingue</li></ul>
+        <ul class="chips" lang-only="en"><li>🔒 No account</li><li>🚫 Zero ads</li><li>📷 No photo saved</li><li>🌍 21 languages</li></ul>
+        <a class="play" href="https://play.google.com/store/apps/details?id=it.screenlockdinamico.app">
+          <span style="font-size:1.6rem">▶</span>
+          <span><small lang-only="it">Disponibile su</small><small lang-only="en">Get it on</small>Google Play</span>
+        </a>
+      </div>
+      <img class="shot" data-src="01" src="img/it-01.png" alt="Screen Lock Dinamico">
+    </div>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="wrap">
+      <h2 lang-only="it">Tutto quello che serve, niente di più</h2>
+      <h2 lang-only="en">Everything you need, nothing more</h2>
+      <p class="sub" lang-only="it">Per chi vuole lo schermo acceso quando serve e spento quando non serve.</p>
+      <p class="sub" lang-only="en">For people who want the screen on when needed and off when not.</p>
+      <div class="grid">
+        <div class="card"><div class="ico">⏱️</div>
+          <h3 lang-only="it">Timeout a scelta</h3><h3 lang-only="en">Timeout of your choice</h3>
+          <p lang-only="it">15 secondi, 30 secondi, 1, 2 o 5 minuti. Con il Pro qualsiasi valore da 5 secondi a 60 minuti.</p>
+          <p lang-only="en">15 seconds, 30 seconds, 1, 2 or 5 minutes. With Pro any value from 5 seconds to 60 minutes.</p></div>
+        <div class="card"><div class="ico">🔢</div>
+          <h3 lang-only="it">Conto alla rovescia</h3><h3 lang-only="en">Countdown</h3>
+          <p lang-only="it">Prima di spegnersi compare un avviso: un tocco e resta acceso. Discreto in un angolo o grande al centro.</p>
+          <p lang-only="en">A warning appears before turning off: one tap and it stays on. Discreet in a corner or large in the centre.</p></div>
+        <div class="card"><div class="ico">💡</div>
+          <h3 lang-only="it">Widget, tile e notifica</h3><h3 lang-only="en">Widget, tile and notification</h3>
+          <p lang-only="it">Una lampadina ON/OFF nella home, una tile nelle Impostazioni rapide (1 h, 4 h, sempre) e i pulsanti nella notifica.</p>
+          <p lang-only="en">An ON/OFF light bulb on the home screen, a Quick Settings tile (1 h, 4 h, always) and buttons in the notification.</p></div>
+        <div class="card"><div class="ico">📷</div>
+          <h3 lang-only="it">Resta acceso se lo guardi</h3><h3 lang-only="en">Stays on if you look at it</h3>
+          <p lang-only="it">Pro: durante il conto alla rovescia la fotocamera frontale vede se il volto è rivolto allo schermo. Nessuna anteprima né foto.</p>
+          <p lang-only="en">Pro: during the countdown the front camera sees whether your face is turned to the screen. No preview, no photo.</p></div>
+        <div class="card"><div class="ico">📱</div>
+          <h3 lang-only="it">Si accende da solo</h3><h3 lang-only="en">Wakes by itself</h3>
+          <p lang-only="it">Pro: sollevamento, onda della mano o uscita dalla tasca. Movimento e inclinazione tengono acceso lo schermo.</p>
+          <p lang-only="en">Pro: lift, hand wave or pocket exit. Motion and tilt keep the screen on.</p></div>
+        <div class="card"><div class="ico">🧩</div>
+          <h3 lang-only="it">Regole e profili</h3><h3 lang-only="en">Rules and profiles</h3>
+          <p lang-only="it">Pro: schermo acceso con app scelte, in ricarica, in chiamata o con il Bluetooth collegato; timeout diversi per orario o per app.</p>
+          <p lang-only="en">Pro: screen on with chosen apps, while charging, in a call or with Bluetooth connected; different timeouts by time or app.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <span class="badge" lang-only="it">PRIVACY E SICUREZZA</span><span class="badge" lang-only="en">PRIVACY &amp; SECURITY</span>
+      <h2 lang-only="it">Fa il suo lavoro e basta</h2>
+      <h2 lang-only="en">It does its job and nothing more</h2>
+      <p class="sub" lang-only="it">Screen Lock Dinamico è costruita per sapere di te il meno possibile.</p>
+      <p class="sub" lang-only="en">Screen Lock Dinamico is built to know as little about you as possible.</p>
+      <div class="grid">
+        <div class="card"><div class="ico">🙈</div>
+          <h3 lang-only="it">Nessun account</h3><h3 lang-only="en">No account</h3>
+          <p lang-only="it">Niente registrazione, email o password. Apri l'app e la usi. Non abbiamo un server.</p>
+          <p lang-only="en">No sign-up, email or password. Open the app and use it. We have no server.</p></div>
+        <div class="card"><div class="ico">💾</div>
+          <h3 lang-only="it">Tutto sul telefono</h3><h3 lang-only="en">All on your phone</h3>
+          <p lang-only="it">Impostazioni e statistiche restano nella memoria privata dell'app e non vanno nel backup cloud.</p>
+          <p lang-only="en">Settings and statistics stay in the app's private storage and are kept out of cloud backup.</p></div>
+        <div class="card"><div class="ico">📷</div>
+          <h3 lang-only="it">Fotocamera senza immagini</h3><h3 lang-only="en">Camera without images</h3>
+          <p lang-only="it">Si accende solo durante il conto alla rovescia. Le immagini sono analizzate sul telefono: nessuna anteprima, nessuna foto salvata o inviata. Non riconosce le persone.</p>
+          <p lang-only="en">It turns on only during the countdown. Images are analysed on the phone: no preview, no photo saved or sent. It does not recognise people.</p></div>
+        <div class="card"><div class="ico">🚫</div>
+          <h3 lang-only="it">Zero pubblicità e tracciamento</h3><h3 lang-only="en">Zero ads and tracking</h3>
+          <p lang-only="it">Nessuna pubblicità, nessuno strumento di analisi o profilazione nostro. La libreria Google per il volto invia a Google solo dati tecnici di funzionamento, spiegati nell'informativa.</p>
+          <p lang-only="en">No ads, no analytics or profiling tools of ours. Google's face library sends Google only technical operating data, explained in the policy.</p></div>
+        <div class="card"><div class="ico">🔍</div>
+          <h3 lang-only="it">Permessi spiegati</h3><h3 lang-only="en">Permissions explained</h3>
+          <p lang-only="it">Ogni permesso ha il suo perché, nell'app e nell'informativa. L'amministratore del dispositivo è facoltativo e spento di base.</p>
+          <p lang-only="en">Every permission has its reason, in the app and in the policy. The device administrator is optional and off by default.</p></div>
+        <div class="card"><div class="ico">🩺</div>
+          <h3 lang-only="it">Diagnostica integrata</h3><h3 lang-only="en">Built-in diagnostics</h3>
+          <p lang-only="it">Una pagina mostra in tempo reale servizio, permessi, sensori e fotocamera, per capire cosa succede senza inviare nulla.</p>
+          <p lang-only="en">A page shows service, permissions, sensors and camera in real time, to see what is going on without sending anything.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2 lang-only="it">Uno sguardo all'app</h2>
+      <h2 lang-only="en">A look at the app</h2>
+      <p class="sub" lang-only="it">Scorri per vedere le schermate.</p>
+      <p class="sub" lang-only="en">Scroll to see the screens.</p>
+      <div class="gallery">
+        <img data-src="01" src="img/it-01.png" alt="" loading="lazy">
+        <img data-src="02" src="img/it-02.png" alt="" loading="lazy">
+        <img data-src="03" src="img/it-03.png" alt="" loading="lazy">
+        <img data-src="04" src="img/it-04.png" alt="" loading="lazy">
+        <img data-src="05" src="img/it-05.png" alt="" loading="lazy">
+        <img data-src="06" src="img/it-06.png" alt="" loading="lazy">
+        <img data-src="07" src="img/it-07.png" alt="" loading="lazy">
+        <img data-src="08" src="img/it-08.png" alt="" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2 lang-only="it">Gratis o Pro?</h2>
+      <h2 lang-only="en">Free or Pro?</h2>
+      <p class="sub" lang-only="it">Il Pro costa 2,99 € ed è un acquisto unico su Google Play: nessun abbonamento.</p>
+      <p class="sub" lang-only="en">Pro costs €2.99 and is a one-time purchase on Google Play: no subscription.</p>
+      <div class="plans">
+        <div class="plan free">
+          <span class="tag" lang-only="it">GRATIS</span><span class="tag" lang-only="en">FREE</span>
+          <h3 lang-only="it">Per sempre gratis</h3><h3 lang-only="en">Free forever</h3>
+          <p class="note" lang-only="it">Senza pubblicità, come il Pro.</p><p class="note" lang-only="en">No ads, just like Pro.</p>
+          <ul lang-only="it"><li>Timeout a scelta rapida</li><li>Conto alla rovescia di 5, 7 o 10 secondi</li><li>Tocco per annullare</li><li>Widget a lampadina e notifica</li><li>Tema chiaro, scuro o del telefono</li><li>Guida e Diagnostica</li></ul>
+          <ul lang-only="en"><li>Quick timeout choices</li><li>Countdown of 5, 7 or 10 seconds</li><li>Tap to cancel</li><li>Light bulb widget and notification</li><li>Light, dark or phone theme</li><li>Guide and Diagnostics</li></ul>
+        </div>
+        <div class="plan pro">
+          <span class="tag">PRO</span>
+          <h3 lang-only="it">Tutto in automatico</h3><h3 lang-only="en">Everything automatic</h3>
+          <p class="note" lang-only="it">Un solo pagamento, per sempre.</p><p class="note" lang-only="en">One payment, forever.</p>
+          <ul lang-only="it"><li>Controllo con fotocamera</li><li>Sollevamento, onda e uscita dalla tasca</li><li>Movimento e inclinazione</li><li>Regole per app, ricarica, chiamate e Bluetooth</li><li>Profili per orario o per app</li><li>Timeout a piacere e durata massima</li><li>Tile 1 h, 4 h, sempre</li><li>Spegnimento attivo (facoltativo)</li><li>Statistiche e copia di sicurezza</li></ul>
+          <ul lang-only="en"><li>Camera control</li><li>Lift, wave and pocket exit</li><li>Motion and tilt</li><li>Rules for apps, charging, calls and Bluetooth</li><li>Profiles by time or app</li><li>Any timeout and maximum on-time</li><li>1 h, 4 h, always tile</li><li>Active turn-off (optional)</li><li>Statistics and backup</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2 lang-only="it">Domande frequenti</h2>
+      <h2 lang-only="en">Frequently asked questions</h2>
+      <div lang-only="it">
+        <details><summary>Serve un account?</summary><p>No. L'app funziona senza registrazione. L'acquisto del Pro passa da Google Play e si ripristina con lo stesso account Google.</p></details>
+        <details><summary>Perché dopo lo spegnimento attivo chiede il PIN e non l'impronta?</summary><p>È una regola di Android: dopo un blocco fatto da un'app con l'amministratore del dispositivo serve il PIN. Lo spegnimento attivo è facoltativo e spento di base. Senza, lo schermo si spegne comunque, con qualche secondo di attesa.</p></details>
+        <details><summary>Sulla schermata di blocco non rispetta il mio timeout. Perché?</summary><p>Sulla schermata di blocco Android non permette alle app di tenere lo schermo acceso né di sentire i tocchi: lì vale il timeout di Android, di solito 5–10 secondi sui Xiaomi.</p></details>
+        <details><summary>Consuma molta batteria?</summary><p>Poca. La fotocamera si accende solo durante il conto alla rovescia: nelle nostre misure, con un timeout di 30 secondi, costa meno di mezzo punto di batteria all'ora. Il consumo più grande è sempre lo schermo acceso.</p></details>
+        <details><summary>Si ferma da sola su Xiaomi, Samsung o Huawei. Cosa faccio?</summary><p>Consenti l'avvio automatico e scegli "Nessuna restrizione" per la batteria. La Guida, dentro l'app, spiega i passaggi per ogni marca.</p></details>
+        <details><summary>Come cancello i miei dati?</summary><p>Dall'app: Impostazioni → Azzera le impostazioni, oppure disinstalla l'app. Trovi tutti i dettagli nella pagina <a href="delete-data.html">Eliminare i dati</a>.</p></details>
+      </div>
+      <div lang-only="en">
+        <details><summary>Do I need an account?</summary><p>No. The app works without sign-up. The Pro purchase goes through Google Play and is restored with the same Google account.</p></details>
+        <details><summary>Why does active turn-off ask for the PIN instead of the fingerprint?</summary><p>It is an Android rule: after a lock made by an app with the device administrator, the PIN is required. Active turn-off is optional and off by default. Without it the screen still turns off, with a few seconds of wait.</p></details>
+        <details><summary>On the lock screen it ignores my timeout. Why?</summary><p>On the lock screen Android does not let apps keep the screen on or hear touches: there Android's own timeout applies, usually 5–10 seconds on Xiaomi.</p></details>
+        <details><summary>Does it drain the battery?</summary><p>Very little. The camera turns on only during the countdown: in our measurements, with a 30-second timeout, it costs less than half a battery point per hour. The biggest consumer is always the screen being on.</p></details>
+        <details><summary>It stops by itself on Xiaomi, Samsung or Huawei. What do I do?</summary><p>Allow autostart and choose "No restrictions" for the battery. The Guide, inside the app, explains the steps for each brand.</p></details>
+        <details><summary>How do I delete my data?</summary><p>In the app: Settings → Reset settings, or uninstall the app. Full details on the <a href="delete-data.html">Delete your data</a> page.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="links">
+      <a href="privacy-it.html">Informativa privacy</a>
+      <a href="privacy-en.html">Privacy policy</a>
+      <a href="terms-it.html" lang-only="it">Termini d'uso</a>
+      <a href="terms-en.html" lang-only="en">Terms of use</a>
+      <a href="delete-data.html"><span lang-only="it">Eliminare i dati</span><span lang-only="en">Delete your data</span></a>
+      <a href="mailto:bloccoschermodinamico.app@gmail.com">bloccoschermodinamico.app@gmail.com</a>
+    </p>
+    <p>© 2026 STRANIVERSO DI CLAUDIA BANCHI – Via Lulli 3, 50144 Firenze (FI), Italia – P. IVA 07408100480</p>
+    <p><span lang-only="it">Google Play e il logo di Google Play sono marchi di Google LLC.</span><span lang-only="en">Google Play and the Google Play logo are trademarks of Google LLC.</span></p>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var html = document.documentElement;
+    var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                  set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+    var lang = store.get('sld-lang') || ((navigator.language || 'it').toLowerCase().startsWith('it') ? 'it' : 'en');
+    var theme = store.get('sld-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    function apply() {
+      html.lang = lang; html.dataset.theme = theme;
+      document.getElementById('langBtn').textContent = lang === 'it' ? 'EN' : 'IT';
+      document.querySelectorAll('img[data-src]').forEach(function (img) { img.src = 'img/' + lang + '-' + img.dataset.src + '.png'; });
+    }
+    document.getElementById('langBtn').onclick = function () { lang = lang === 'it' ? 'en' : 'it'; store.set('sld-lang', lang); apply(); };
+    document.getElementById('themeBtn').onclick = function () { theme = theme === 'dark' ? 'light' : 'dark'; store.set('sld-theme', theme); apply(); };
+    apply();
+  })();
+</script>
+</body>
+</html>
